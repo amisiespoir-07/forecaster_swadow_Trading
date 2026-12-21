@@ -1,0 +1,22 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: forecaster
+      POSTGRES_PASSWORD: forecaster  # local dev only; never reuse outside this container
+      POSTGRES_DB: forecaster
+    ports:
+      - "127.0.0.1:5432:5432"  # localhost only, not exposed to the network
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 1g  # keep the laptop responsive
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forecaster"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

@@ -1,0 +1,59 @@
+[project]
+name = "forecaster"
+version = "0.1.0"
+description = "AI agent that forecasts real-world events, locks each forecast, then lets reality score it."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.13",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "pg8000>=1.31",  # pure-Python Postgres driver: compiled drivers are blocked by Windows App Control
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "sqlalchemy>=2.0",  # installed without C extensions, see Makefile
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.11",
+    "pip-audit>=2.7",
+    "pre-commit>=3.8",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/forecaster"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S311"]  # pytest asserts; seeded random test data is not crypto
+"scripts/**" = ["S603", "S607"]  # scripts call git with fixed args
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=forecaster --cov-report=term-missing"
+
+[tool.coverage.report]
+fail_under = 85

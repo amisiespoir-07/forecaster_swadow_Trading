@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: forecaster
+          POSTGRES_PASSWORD: forecaster
+          POSTGRES_DB: forecaster
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U forecaster" --health-interval 5s --health-retries 10
+    env:
+      FORECASTER_TEST_DATABASE_URL: postgresql+pg8000://forecaster:forecaster@127.0.0.1:5432/forecaster_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for the PR-size check and secret scan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: make install
+      - name: Lint and format (C1)
+        run: make lint
+      - name: Type check (C2)
+        run: make typecheck
+      - name: Tests, coverage >= 85%, guardrail suite (C3, C5)
+        run: make test
+      - name: Dependency audit (C8)
+        run: make audit
+      - name: PR size <= 400 lines (C6)
+        if: github.event_name == 'pull_request'
+        run: .venv/bin/python scripts/check_pr_size.py origin/${{ github.base_ref }}
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (C4)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --redact --verbose .

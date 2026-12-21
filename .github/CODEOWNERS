@@ -1,0 +1,8 @@
+# Protected paths (rule A4): changes need a senior's review.
+/migrations/                         @amisiespoir-07
+/src/forecaster/lock/                @amisiespoir-07
+/src/forecaster/retrieval/asof.py    @amisiespoir-07
+/src/forecaster/scoring/             @amisiespoir-07
+/.github/                            @amisiespoir-07
+/evals/datasets/                     @amisiespoir-07
+/tests/guardrails/                   @amisiespoir-07
