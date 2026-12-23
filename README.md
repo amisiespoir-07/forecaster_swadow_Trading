@@ -17,7 +17,10 @@ make check                        # lint, strict type check, tests with coverage
 ```
 
 Optional: copy `.env.example` to `.env` to change models or the Ollama URL.
-From Phase 2, `make up` starts Postgres + pgvector (needs Docker).
+From Phase 2, `make up` starts Postgres + pgvector (needs Docker). Then `make migrate`.
+
+Test UI for Phases 1-4 (this PC only): `.venv/Scripts/python -m pip install -e ".[ui]"`, then
+`.venv/Scripts/python -m streamlit run ui/app.py`.
 
 ## Guardrails
 

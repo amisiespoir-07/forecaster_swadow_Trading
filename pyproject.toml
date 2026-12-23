@@ -25,6 +25,8 @@ dev = [
     "ruff>=0.6",
 ]
 
+ui = ["streamlit>=1.40"]  # local test UI only: ui/app.py
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

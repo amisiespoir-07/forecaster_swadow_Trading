@@ -13,7 +13,8 @@ from forecaster.startup import StartupError, run_startup_checks
 async def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     try:
-        async with httpx.AsyncClient() as client:
+        # Ollama is local: a system proxy would answer for it with an empty 502
+        async with httpx.AsyncClient(trust_env=False) as client:
             await run_startup_checks(Settings(), client)
     except StartupError as e:
         logging.getLogger("forecaster").error("%s", e)
